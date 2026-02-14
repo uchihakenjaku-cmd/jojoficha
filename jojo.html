@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JoJo Bizarre Adventure RPG - C.R.I.S. System v3.0</title>
+    
+    <!-- Bibliotecas Externas -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Jura:wght@300;500;700&family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <!-- ESTILOS CSS -->
+    <style>
+        :root {
+            /* Variáveis Padrão (Jotaro) */
+            --bg-color: #0a0a0a;
+            --panel-bg: #141414;
+            --panel-lighter: #1f1f1f;
+            --primary: #a855f7; /* Roxo */
+            --primary-glow: rgba(168, 85, 247, 0.4);
+            --secondary: #fbbf24; /* Dourado */
+            --text-main: #e5e5e5;
+            --text-dim: #a3a3a3;
+            --border-color: #3b3b3b;
+            --hp-color: #22c55e;
+            --pe-color: #3b82f6;
+            --font-display: 'Orbitron', sans-serif;
+            --font-body: 'Jura', sans-serif;
+        }
+
+        /* TEMA: DIO */
+        body.theme-dio {
+            --bg-color: #0f1405;
+            --panel-bg: #1a1d10;
+            --panel-lighter: #262b14;
+            --primary: #eab308;
+            --primary-glow: rgba(234, 179, 8, 0.4);
+            --secondary: #22c55e;
+            --border-color: #424628;
+            --pe-color: #eab308;
+        }
+
+        /* TEMA: KILLER QUEEN */
+        body.theme-killerqueen {
+            --bg-color: #1a0510;
+            --panel-bg: #26101b;
+            --panel-lighter: #381526;
+            --primary: #ec4899;
+            --primary-glow: rgba(236, 72, 153, 0.4);
+            --secondary: #8b5cf6;
+            --border-color: #501d36;
+            --pe-color: #ec4899;
+        }
+
+        /* TEMA: D4C */
+        body.theme-d4c {
+            --bg-color: #0f172a;
+            --panel-bg: #1e293b;
+            --panel-lighter: #2d3e58;
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.4);
+            --secondary: #f43f5e;
+            --border-color: #334155;
+            --pe-color: #f43f5e;
+        }
+
+        /* TEMA: KING CRIMSON */
+        body.theme-kingcrimson {
+            --bg-color: #1a0505;
+            --panel-bg: #2b0b0b;
+            --panel-lighter: #420f0f;
+            --primary: #ef4444;
+            --primary-glow: rgba(239, 68, 68, 0.4);
+            --secondary: #d1d5db;
+            --border-color: #5c1c1c;
+            --pe-color: #ef4444;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            transition: all 0.5s ease;
+            overflow: hidden; 
+        }
+
+        /* Pattern de Fundo */
+        .menacing-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 1;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+
+        /* Inputs & Textareas */
+        input, select, textarea {
+            background-color: rgba(0,0,0,0.4);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.5rem;
+            border-radius: 4px;
+            width: 100%;
+            transition: 0.3s;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.9rem;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+            background-color: rgba(0,0,0,0.6);
+        }
+        
+        /* Auto-resize textarea class */
+        textarea.auto-resize {
+            overflow-y: hidden;
+            min-height: 40px;
+            resize: none;
+        }
+
+        /* Botões */
+        .btn-theme {
+            background: linear-gradient(135deg, var(--panel-lighter), var(--panel-bg));
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: var(--font-display);
+            text-transform: uppercase;
+        }
+        .btn-theme:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* Sidebar Item */
+        .sidebar-item {
+            padding: 14px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: 0.3s;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-item:hover { background: rgba(255,255,255,0.03); color: var(--text-main); }
+        .sidebar-item.active {
+            background: linear-gradient(90deg, rgba(255,255,255,0.05), transparent);
+            border-left-color: var(--primary);
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        /* Status Bars */
+        .stat-bar-wrapper {
+            background: #000;
+            border: 1px solid var(--border-color);
+            height: 24px;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+        }
+        .stat-bar-fill {
+            height: 100%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 11px;
+            text-shadow: 1px 1px 2px black;
+        }
+
+        /* Char Cards (Novo Seletor) */
+        .char-card {
+            background: var(--panel-lighter);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .char-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .char-card.active-card {
+            border-color: var(--primary);
+            background: linear-gradient(90deg, var(--panel-lighter), rgba(168, 85, 247, 0.05));
+        }
+        .char-card img {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            object-cover: cover;
+            border: 2px solid var(--secondary);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 50;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: var(--bg-color);
+            border: 2px solid var(--primary);
+            width: 90%; max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 30px var(--primary-glow);
+            animation: modalPop 0.3s ease-out;
+        }
+        @keyframes modalPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* Utilitários */
+        .bg-panel { background-color: var(--panel-bg); }
+        .text-theme { color: var(--primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body class="theme-jotaro h-screen w-screen flex flex-col md:flex-row overflow-hidden">
+    
+    <div class="menacing-bg"></div>
+
+    <!-- MODAL DE SELEÇÃO DE PERSONAGEM -->
+    <div id="char-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-2">
+                <h2 class="text-xl text-theme font-bold"><i class="fas fa-users"></i> SELECIONAR USUÁRIO</h2>
+                <button onclick="app.toggleCharModal(false)" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div id="char-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- Gerado via JS -->
+            </div>
+
+            <div class="border-t border-gray-700 pt-4 flex flex-col gap-2">
+                <button onclick="app.createCharacter(); app.toggleCharModal(false)" class="btn-theme w-full">
+                    <i class="fas fa-plus-circle"></i> CRIAR NOVO USUÁRIO
+                </button>
+                <div class="grid grid-cols-2 gap-2 mt-2">
+                    <label class="btn-theme bg-gray-800 text-xs cursor-pointer text-center flex items-center justify-center">
+                        <i class="fas fa-file-import mr-2"></i> IMPORTAR (.JSON)
+                        <input type="file" class="hidden" accept=".json" onchange="app.importJSON(this)">
+                    </label>
+                    <button onclick="app.toggleCharModal(false)" class="bg-gray-800 text-gray-400 py-2 rounded text-xs hover:bg-gray-700">CANCELAR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="w-full md:w-64 bg-panel border-r border-[#3b3b3b] flex flex-col justify-between z-20 flex-shrink-0 shadow-xl relative">
+        <div>
+            <!-- Header -->
+            <div class="p-6 text-center border-b border-[#3b3b3b] relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent"></div>
+                <h1 class="text-2xl font-bold tracking-widest text-theme glitch-effect" data-text="JOJO RPG">JOJO RPG</h1>
+                <div class="text-xs text-dim mt-1 font-mono tracking-wider">SYSTEM v3.0</div>
+            </div>
+
+            <!-- Menu -->
+            <nav class="mt-2 flex flex-col">
+                <div class="sidebar-item active" onclick="app.switchTab('usuario')"><i class="fas fa-user-astronaut w-5"></i> <span>Usuário</span></div>
+                <div class="sidebar-item" onclick="app.switchTab('stand')"><i class="fas fa-ghost w-5"></i> <span>Stand</span></div>
+                <div class="sidebar-item" onclick="app.switchTab('combate')"><i class="fas fa-fist-raised w-5"></i> <span>Combate</span></div>
+                <div class="sidebar-item" onclick="app.switchTab('inventario')"><i class="fas fa-briefcase w-5"></i> <span>Inventário</span></div>
+                <div class="sidebar-item" onclick="app.switchTab('bio')"><i class="fas fa-book-open w-5"></i> <span>Biografia</span></div>
+            </nav>
+        </div>
+
+        <!-- Footer da Sidebar -->
+        <div class="p-4 border-t border-[#3b3b3b] bg-black/20 flex flex-col gap-2">
+            <!-- Botão Personagem Atual -->
+            <div onclick="app.toggleCharModal(true)" class="char-card active-card mb-2" title="Trocar Personagem">
+                <img id="sidebar-char-img" src="" alt="User">
+                <div class="overflow-hidden">
+                    <div id="sidebar-char-name" class="font-bold text-xs truncate text-theme">Nome</div>
+                    <div id="sidebar-char-lvl" class="text-[10px] text-gray-400">Nível 1</div>
+                </div>
+                <i class="fas fa-exchange-alt ml-auto text-xs text-gray-500"></i>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="app.exportToImage()" class="btn-theme text-[10px] px-2 py-2" title="Salvar Imagem"><i class="fas fa-camera"></i> IMG</button>
+                <button onclick="app.exportJSON()" class="btn-theme text-[10px] px-2 py-2" title="Exportar Dados"><i class="fas fa-file-code"></i> JSON</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ÁREA CENTRAL -->
+    <main class="flex-1 relative overflow-y-auto overflow-x-hidden p-4 md:p-8 bg-black/10 scroll-smooth" id="sheet-container">
+        
+        <!-- Header Ficha -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 border-b border-[#3b3b3b] pb-4 gap-4">
+            <div class="flex items-center gap-6 w-full md:w-auto">
+                <div class="relative group w-24 h-24 md:w-32 md:h-32 flex-shrink-0">
+                    <div class="absolute inset-0 bg-theme blur opacity-20 rounded-lg"></div>
+                    <img id="char-img" src="" class="w-full h-full object-cover rounded-lg border-2 border-[var(--primary)] relative z-10 shadow-lg bg-black">
+                    <label class="absolute inset-0 z-20 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition cursor-pointer rounded-lg">
+                        <i class="fas fa-upload text-white text-xl"></i>
+                        <input type="file" class="hidden" accept="image/*" onchange="app.updateImage(this)">
+                    </label>
+                </div>
+                
+                <div class="flex-1 w-full">
+                    <input type="text" id="char-name" class="text-3xl md:text-4xl font-bold bg-transparent border-none p-0 focus:ring-0 text-theme mb-1 placeholder-gray-700 uppercase w-full" placeholder="NOME DO USUÁRIO" oninput="app.save()">
+                    <div class="flex flex-wrap gap-4 text-sm text-dim">
+                        <div class="flex items-center gap-2 bg-panel px-3 py-1 rounded border border-[#3b3b3b]">
+                            <i class="fas fa-bolt text-yellow-500"></i>
+                            <span>NÍVEL:</span>
+                            <input type="number" id="char-level" value="1" min="1" class="w-12 bg-transparent border-none p-0 text-center font-bold text-white" onchange="app.calculateAll()">
+                        </div>
+                        <div class="flex items-center gap-2 bg-panel px-3 py-1 rounded border border-[#3b3b3b]">
+                            <i class="fas fa-user-tag text-blue-400"></i>
+                            <span>OCUPAÇÃO:</span>
+                            <input type="text" id="char-class" class="w-32 bg-transparent border-none p-0 font-bold text-white" placeholder="Estudante" oninput="app.save()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temas -->
+            <div class="flex gap-2 p-2 bg-panel rounded-full border border-[#3b3b3b] self-end md:self-auto">
+                <button onclick="app.setTheme('theme-jotaro')" class="w-6 h-6 rounded-full bg-purple-600 border-2 border-white hover:scale-110 transition" title="Jotaro"></button>
+                <button onclick="app.setTheme('theme-dio')" class="w-6 h-6 rounded-full bg-yellow-500 border-2 border-black hover:scale-110 transition" title="DIO"></button>
+                <button onclick="app.setTheme('theme-killerqueen')" class="w-6 h-6 rounded-full bg-pink-500 border-2 border-black hover:scale-110 transition" title="Killer Queen"></button>
+                <button onclick="app.setTheme('theme-d4c')" class="w-6 h-6 rounded-full bg-blue-500 border-2 border-red-500 hover:scale-110 transition" title="D4C"></button>
+                <button onclick="app.setTheme('theme-kingcrimson')" class="w-6 h-6 rounded-full bg-red-700 border-2 border-red-900 hover:scale-110 transition" title="King Crimson"></button>
+            </div>
+        </header>
+
+        <!-- Status Globais -->
+        <section class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-8">
+            <div class="md:col-span-8 space-y-3">
+                <!-- HP -->
+                <div class="bg-panel p-3 rounded border-l-4 border-green-500 relative overflow-hidden">
+                    <div class="flex justify-between items-end mb-1 relative z-10">
+                        <label class="font-bold text-green-500 text-sm tracking-wider"><i class="fas fa-heartbeat"></i> PV (VIDA)</label>
+                        <div class="text-sm font-mono">
+                            <input type="number" id="hp-current" class="w-16 text-right bg-transparent border-b border-green-900" onchange="app.updateBars()"> / <span id="hp-max" class="font-bold">20</span>
+                        </div>
+                    </div>
+                    <div class="stat-bar-wrapper bg-gray-900/50">
+                        <div id="hp-bar" class="stat-bar-fill bg-green-600 shadow-[0_0_10px_#16a34a]" style="width: 100%;">100%</div>
+                    </div>
+                </div>
+                <!-- PE -->
+                <div class="bg-panel p-3 rounded border-l-4 border-l-[var(--pe-color)] relative overflow-hidden">
+                    <div class="flex justify-between items-end mb-1 relative z-10">
+                        <label class="font-bold text-[var(--pe-color)] text-sm tracking-wider"><i class="fas fa-fire"></i> PE (ESFORÇO)</label>
+                        <div class="text-sm font-mono">
+                            <input type="number" id="pe-current" class="w-16 text-right bg-transparent border-b border-blue-900" onchange="app.updateBars()"> / <span id="pe-max" class="font-bold">10</span>
+                        </div>
+                    </div>
+                    <div class="stat-bar-wrapper bg-gray-900/50">
+                        <div id="pe-bar" class="stat-bar-fill bg-[var(--pe-color)] shadow-[0_0_10px_var(--pe-color)]" style="width: 100%;">100%</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Stats Secundários -->
+            <div class="md:col-span-4 grid grid-cols-3 gap-2">
+                <div class="bg-panel border border-[#3b3b3b] rounded flex flex-col items-center justify-center p-2 hover:border-[var(--primary)] transition cursor-pointer" onclick="app.rollDiceRaw(20, 'Teste de Defesa')">
+                    <span class="text-xs text-dim">DEFESA</span>
+                    <span id="stat-def" class="text-2xl font-bold text-white">10</span>
+                    <i class="fas fa-shield-alt text-gray-600 text-xs mt-1"></i>
+                </div>
+                <div class="bg-panel border border-[#3b3b3b] rounded flex flex-col items-center justify-center p-2">
+                    <span class="text-xs text-dim">MOVIMENTO</span>
+                    <div class="flex items-center"><input type="number" id="stat-mov" value="9" class="w-8 text-center bg-transparent border-none font-bold text-xl p-0">m</div>
+                    <i class="fas fa-running text-gray-600 text-xs mt-1"></i>
+                </div>
+                <div class="bg-panel border border-[#3b3b3b] rounded flex flex-col items-center justify-center p-2 hover:border-[var(--primary)] transition cursor-pointer" onclick="app.rollDiceRaw(20, 'Iniciativa', parseInt(document.getElementById('stat-init').innerText))">
+                    <span class="text-xs text-dim">INICIATIVA</span>
+                    <span id="stat-init" class="text-2xl font-bold text-white">+0</span>
+                    <i class="fas fa-stopwatch text-gray-600 text-xs mt-1"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABAS -->
+        
+        <!-- 1. USUÁRIO -->
+        <div id="usuario" class="tab-content active">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-panel p-5 rounded border border-[#3b3b3b] shadow-lg">
+                    <h3 class="text-theme border-b border-[#3b3b3b] pb-2 mb-4"><i class="fas fa-dna"></i> Atributos</h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        <!-- STR -->
+                        <div class="text-center p-2 bg-black/30 rounded border border-gray-800">
+                            <label class="block text-[10px] text-gray-400 font-bold mb-1">FORÇA</label>
+                            <input type="number" id="attr-str" value="10" class="text-center text-xl font-bold text-white bg-transparent border-none h-8 w-full" onchange="app.calculateAll()">
+                            <div id="mod-str" class="text-xs font-bold text-theme bg-black/50 rounded mt-1 py-0.5 cursor-pointer hover:bg-[var(--primary)] hover:text-black transition" onclick="app.rollCheck('Força')">+0</div>
+                        </div>
+                        <!-- DEX -->
+                        <div class="text-center p-2 bg-black/30 rounded border border-gray-800">
+                            <label class="block text-[10px] text-gray-400 font-bold mb-1">DESTREZA</label>
+                            <input type="number" id="attr-dex" value="10" class="text-center text-xl font-bold text-white bg-transparent border-none h-8 w-full" onchange="app.calculateAll()">
+                            <div id="mod-dex" class="text-xs font-bold text-theme bg-black/50 rounded mt-1 py-0.5 cursor-pointer hover:bg-[var(--primary)] hover:text-black transition" onclick="app.rollCheck('Destreza')">+0</div>
+                        </div>
+                        <!-- CON -->
+                        <div class="text-center p-2 bg-black/30 rounded border border-gray-800">
+                            <label class="block text-[10px] text-gray-400 font-bold mb-1">VIGOR</label>
+                            <input type="number" id="attr-con" value="10" class="text-center text-xl font-bold text-white bg-transparent border-none h-8 w-full" onchange="app.calculateAll()">
+                            <div id="mod-con" class="text-xs font-bold text-theme bg-black/50 rounded mt-1 py-0.5 cursor-pointer hover:bg-[var(--primary)] hover:text-black transition" onclick="app.rollCheck('Vigor')">+0</div>
+                        </div>
+                        <!-- INT -->
+                        <div class="text-center p-2 bg-black/30 rounded border border-gray-800">
+                            <label class="block text-[10px] text-gray-400 font-bold mb-1">INTELECTO</label>
+                            <input type="number" id="attr-int" value="10" class="text-center text-xl font-bold text-white bg-transparent border-none h-8 w-full" onchange="app.calculateAll()">
+                            <div id="mod-int" class="text-xs font-bold text-theme bg-black/50 rounded mt-1 py-0.5 cursor-pointer hover:bg-[var(--primary)] hover:text-black transition" onclick="app.rollCheck('Intelecto')">+0</div>
+                        </div>
+                        <!-- WIS -->
+                        <div class="text-center p-2 bg-black/30 rounded border border-gray-800">
+                            <label class="block text-[10px] text-gray-400 font-bold mb-1">PRESENÇA</label>
+                            <input type="number" id="attr-wis" value="10" class="text-center text-xl font-bold text-white bg-transparent border-none h-8 w-full" onchange="app.calculateAll()">
+                            <div id="mod-wis" class="text-xs font-bold text-theme bg-black/50 rounded mt-1 py-0.5 cursor-pointer hover:bg-[var(--primary)] hover:text-black transition" onclick="app.rollCheck('Presença')">+0</div>
+                        </div>
+                        <!-- CHA -->
+                        <div class="text-center p-2 bg-black/30 rounded border border-gray-800">
+                            <label class="block text-[10px] text-gray-400 font-bold mb-1">ESPÍRITO</label>
+                            <input type="number" id="attr-cha" value="10" class="text-center text-xl font-bold text-white bg-transparent border-none h-8 w-full" onchange="app.calculateAll()">
+                            <div id="mod-cha" class="text-xs font-bold text-theme bg-black/50 rounded mt-1 py-0.5 cursor-pointer hover:bg-[var(--primary)] hover:text-black transition" onclick="app.rollCheck('Espírito')">+0</div>
+                        </div>
+                    </div>
+                    <!-- Saves -->
+                    <div class="mt-4 pt-4 border-t border-gray-800 grid grid-cols-3 gap-2">
+                        <div class="flex flex-col items-center cursor-pointer group" onclick="app.rollSave('Fortitude')">
+                            <span class="text-[10px] text-gray-500">FORTITUDE</span>
+                            <span id="save-fort" class="font-bold text-white group-hover:text-theme transition">+0</span>
+                        </div>
+                        <div class="flex flex-col items-center cursor-pointer group" onclick="app.rollSave('Reflexo')">
+                            <span class="text-[10px] text-gray-500">REFLEXO</span>
+                            <span id="save-ref" class="font-bold text-white group-hover:text-theme transition">+0</span>
+                        </div>
+                        <div class="flex flex-col items-center cursor-pointer group" onclick="app.rollSave('Vontade')">
+                            <span class="text-[10px] text-gray-500">VONTADE</span>
+                            <span id="save-will" class="font-bold text-white group-hover:text-theme transition">+0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-panel p-5 rounded border border-[#3b3b3b] shadow-lg flex flex-col">
+                    <h3 class="text-theme border-b border-[#3b3b3b] pb-2 mb-4"><i class="fas fa-tasks"></i> Info & Perícias</h3>
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <input type="text" id="char-age" placeholder="Idade" class="text-xs" oninput="app.save()">
+                        <input type="text" id="char-gender" placeholder="Gênero" class="text-xs" oninput="app.save()">
+                        <input type="text" id="char-height" placeholder="Altura" class="text-xs" oninput="app.save()">
+                        <input type="text" id="char-weight" placeholder="Peso" class="text-xs" oninput="app.save()">
+                    </div>
+                    <textarea id="char-skills" class="auto-resize flex-1 text-xs font-mono bg-black/20 p-2 rounded" placeholder="Lista de Perícias..." oninput="app.save()"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. STAND -->
+        <div id="stand" class="tab-content">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 relative">
+                <div class="lg:col-span-4 bg-panel p-6 rounded border border-[#3b3b3b] relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 text-[8rem] text-white opacity-5 font-bold pointer-events-none rotate-12">STAND</div>
+                    <div class="mb-4">
+                        <label class="text-[10px] text-theme uppercase font-bold">Nome do Stand</label>
+                        <input type="text" id="stand-name" class="text-2xl font-bold bg-transparent border-b-2 border-[#3b3b3b] p-0 focus:ring-0 text-white w-full" placeholder="NOME DO STAND" oninput="app.save()">
+                    </div>
+                    <div class="mb-6">
+                        <label class="text-[10px] text-gray-500 uppercase font-bold">Tipo</label>
+                        <select id="stand-type" class="text-xs" onchange="app.save()">
+                            <option>Curto Alcance (Poderoso)</option>
+                            <option>Longo Alcance</option>
+                            <option>Automático</option>
+                            <option>Colônia</option>
+                            <option>Objeto</option>
+                            <option>Fenômeno</option>
+                            <option>Suit (Vestível)</option>
+                        </select>
+                    </div>
+                    <div class="space-y-4 p-4 bg-black/40 rounded border border-gray-800">
+                        <!-- Stats Sliders -->
+                        <div class="stand-slider-group"><div class="flex justify-between text-[10px] font-bold text-gray-400 mb-1"><span>PODER</span><span id="lbl-power" class="text-theme text-base">E</span></div><input type="range" min="1" max="5" value="1" class="stand-slider" id="stat-power" oninput="app.updateStandLabel(this)"></div>
+                        <div class="stand-slider-group"><div class="flex justify-between text-[10px] font-bold text-gray-400 mb-1"><span>VELOCIDADE</span><span id="lbl-speed" class="text-theme text-base">E</span></div><input type="range" min="1" max="5" value="1" class="stand-slider" id="stat-speed" oninput="app.updateStandLabel(this)"></div>
+                        <div class="stand-slider-group"><div class="flex justify-between text-[10px] font-bold text-gray-400 mb-1"><span>ALCANCE</span><span id="lbl-range" class="text-theme text-base">E</span></div><input type="range" min="1" max="5" value="1" class="stand-slider" id="stat-range" oninput="app.updateStandLabel(this)"></div>
+                        <div class="stand-slider-group"><div class="flex justify-between text-[10px] font-bold text-gray-400 mb-1"><span>DURABILIDADE</span><span id="lbl-durability" class="text-theme text-base">E</span></div><input type="range" min="1" max="5" value="1" class="stand-slider" id="stat-durability" oninput="app.updateStandLabel(this)"></div>
+                        <div class="stand-slider-group"><div class="flex justify-between text-[10px] font-bold text-gray-400 mb-1"><span>PRECISÃO</span><span id="lbl-precision" class="text-theme text-base">E</span></div><input type="range" min="1" max="5" value="1" class="stand-slider" id="stat-precision" oninput="app.updateStandLabel(this)"></div>
+                        <div class="stand-slider-group"><div class="flex justify-between text-[10px] font-bold text-gray-400 mb-1"><span>POTENCIAL</span><span id="lbl-potential" class="text-theme text-base">E</span></div><input type="range" min="1" max="5" value="1" class="stand-slider" id="stat-potential" oninput="app.updateStandLabel(this)"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 flex flex-col gap-6">
+                    <div class="bg-panel p-6 rounded border border-[#3b3b3b] flex-1">
+                        <div class="flex justify-between items-center border-b border-[#3b3b3b] pb-2 mb-4">
+                            <h3 class="text-secondary"><i class="fas fa-meteor"></i> Habilidades</h3>
+                            <button onclick="app.addAbility()" class="text-xs bg-theme text-black px-2 py-1 rounded font-bold hover:bg-white transition"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                        <div id="abilities-container" class="space-y-4 max-h-[500px] overflow-y-auto pr-2"></div>
+                    </div>
+                    <div class="bg-panel p-4 rounded border border-[#3b3b3b]">
+                        <label class="block text-xs text-dim font-bold mb-2">APARÊNCIA</label>
+                        <textarea id="stand-appearance" class="auto-resize w-full bg-black/30 border border-gray-700 rounded p-2 text-sm" placeholder="Descreva o stand..." oninput="app.save()"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. COMBATE -->
+        <div id="combate" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-panel p-5 rounded border border-red-900/50 shadow-lg">
+                    <h3 class="text-red-500 border-b border-red-900 pb-2 mb-4"><i class="fas fa-skull-crossbones"></i> Condições</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between bg-black/30 p-2 rounded border border-red-900/30">
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="cond-sangrando" class="accent-red-600" onchange="app.save()">
+                                <span class="text-red-400 font-bold text-sm">Sangrando</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-dim">Grau:</span>
+                                <input type="number" id="stack-sangrando" value="1" min="1" class="w-10 text-center h-6 text-xs" onchange="app.save()">
+                                <button onclick="app.rollDiceRaw(`${document.getElementById('stack-sangrando').value}d6`, 'Dano Sangramento', 0, true)" class="text-xs bg-red-900 text-white px-2 py-1 rounded"><i class="fas fa-tint"></i></button>
+                            </div>
+                        </div>
+                        <!-- Outras condições (simplificado) -->
+                         <div class="flex items-center gap-2 p-2 hover:bg-white/5 rounded"><input type="checkbox" id="cond-queimando" class="accent-orange-600" onchange="app.save()"><span class="text-orange-400 text-sm">Queimando (1d4)</span></div>
+                         <div class="flex items-center gap-2 p-2 hover:bg-white/5 rounded"><input type="checkbox" id="cond-sufocando" class="accent-purple-600" onchange="app.save()"><span class="text-purple-400 text-sm">Sufocando (1d6)</span></div>
+                         <div class="flex items-center gap-2 p-2 hover:bg-white/5 rounded"><input type="checkbox" id="cond-paralisado" onchange="app.save()"><span class="text-sm">Paralisado</span></div>
+                         <div class="flex items-center gap-2 p-2 hover:bg-white/5 rounded"><input type="checkbox" id="cond-vulneravel" onchange="app.calculateAll()"><span class="text-sm text-yellow-500">Vulnerável (-5 Def)</span></div>
+                    </div>
+                </div>
+
+                <div class="bg-panel p-5 rounded border border-[#3b3b3b] shadow-lg flex flex-col">
+                    <div class="flex justify-between items-center border-b border-[#3b3b3b] pb-2 mb-4">
+                        <h3 class="text-theme"><i class="fas fa-crosshairs"></i> Ataques</h3>
+                        <button onclick="app.addWeapon()" class="text-xs bg-theme text-black px-2 py-1 rounded font-bold hover:bg-white transition"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                    <div id="weapons-container" class="space-y-2 flex-1 overflow-y-auto max-h-[400px]"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. INVENTÁRIO & 5. BIO -->
+        <div id="inventario" class="tab-content">
+            <div class="bg-panel p-6 rounded border border-[#3b3b3b] min-h-[500px]">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-theme">Mochila</h3>
+                    <div class="text-sm bg-black/40 px-3 py-1 rounded border border-gray-700">Carga: <span id="load-current" class="font-bold text-white">0</span> / <span id="load-max" class="text-dim">10</span> kg</div>
+                </div>
+                <div id="inventory-list" class="space-y-2"></div>
+                <button onclick="app.addItem()" class="mt-4 text-xs w-full border border-dashed border-gray-600 p-2 text-gray-500 hover:text-white">+ Adicionar Item</button>
+            </div>
+        </div>
+        <div id="bio" class="tab-content">
+            <div class="bg-panel p-6 rounded border border-[#3b3b3b] h-full">
+                <h3 class="text-theme mb-4">Histórico</h3>
+                <textarea id="char-bio" class="auto-resize w-full bg-black/20 p-4 border border-gray-700 rounded focus:border-theme transition leading-relaxed min-h-[400px]" placeholder="História..." oninput="app.save()"></textarea>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- PAINEL DE DADOS -->
+    <aside class="hidden md:flex flex-col w-72 bg-panel border-l border-[#3b3b3b] z-30 shadow-2xl">
+        <div class="p-4 border-b border-[#3b3b3b] bg-black/20"><h3 class="text-theme text-center"><i class="fas fa-dice"></i> Dice Roller</h3></div>
+        <div id="dice-logs" class="flex-1 overflow-y-auto p-4 space-y-3 bg-black/40 scroll-smooth"></div>
+        <div class="p-4 bg-panel border-t border-[#3b3b3b] grid grid-cols-4 gap-2">
+            <button onclick="app.rollDiceRaw(4,'d4')" class="bg-gray-800 text-white p-2 rounded text-xs hover:bg-[var(--primary)] hover:text-black">d4</button>
+            <button onclick="app.rollDiceRaw(6,'d6')" class="bg-gray-800 text-white p-2 rounded text-xs hover:bg-[var(--primary)] hover:text-black">d6</button>
+            <button onclick="app.rollDiceRaw(8,'d8')" class="bg-gray-800 text-white p-2 rounded text-xs hover:bg-[var(--primary)] hover:text-black">d8</button>
+            <button onclick="app.rollDiceRaw(10,'d10')" class="bg-gray-800 text-white p-2 rounded text-xs hover:bg-[var(--primary)] hover:text-black">d10</button>
+            <button onclick="app.rollDiceRaw(12,'d12')" class="bg-gray-800 text-white p-2 rounded text-xs hover:bg-[var(--primary)] hover:text-black">d12</button>
+            <button onclick="app.rollDiceRaw(20,'d20')" class="bg-gray-800 text-white p-2 rounded text-xs col-span-2 hover:bg-[var(--primary)] hover:text-black">d20</button>
+            <button onclick="app.rollDiceRaw(100,'d100')" class="bg-gray-800 text-white p-2 rounded text-xs hover:bg-[var(--primary)] hover:text-black">d%</button>
+            <div class="col-span-4 mt-2 flex gap-2">
+                <input type="text" id="custom-roll" placeholder="Ex: 2d8+5" class="text-xs bg-black/50 border border-gray-700 rounded px-2">
+                <button onclick="app.parseAndRoll()" class="bg-theme text-black font-bold px-3 rounded text-xs hover:bg-white">ROLAR</button>
+            </div>
+            <button onclick="document.getElementById('dice-logs').innerHTML=''" class="col-span-4 mt-1 text-[10px] text-gray-500 hover:text-red-500">Limpar Log</button>
+        </div>
+    </aside>
+
+    <script>
+        const app = {
+            data: [],
+            activeId: null,
+            ranks: ["E", "D", "C", "B", "A"],
+
+            init() {
+                const stored = localStorage.getItem('jojo_rpg_v3');
+                if (stored) {
+                    try { this.data = JSON.parse(stored); } catch(e) { this.createCharacter(); }
+                } else {
+                    this.createCharacter();
+                }
+                
+                // Validação de dados antigos
+                if (!Array.isArray(this.data) || this.data.length === 0) this.createCharacter();
+
+                this.activeId = localStorage.getItem('activeCharId_v3') || this.data[0].id;
+                if(!this.data.find(c => c.id === this.activeId)) this.activeId = this.data[0].id;
+
+                this.loadCharacter(this.activeId);
+            },
+
+            toggleCharModal(show) {
+                const modal = document.getElementById('char-modal');
+                modal.style.display = show ? 'flex' : 'none';
+                if(show) this.renderCharGrid();
+            },
+
+            renderCharGrid() {
+                const grid = document.getElementById('char-list-grid');
+                grid.innerHTML = "";
+                this.data.forEach(c => {
+                    const card = document.createElement('div');
+                    card.className = `char-card ${c.id === this.activeId ? 'active-card' : ''}`;
+                    card.innerHTML = `
+                        <img src="${c.image || 'https://via.placeholder.com/150/000000/FFFFFF?text=?'}" alt="${c.name}">
+                        <div class="flex-1 overflow-hidden">
+                            <div class="font-bold text-sm text-theme truncate">${c.name}</div>
+                            <div class="text-xs text-gray-400">Stand: ${c.stand.name || 'Nenhum'}</div>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <button onclick="event.stopPropagation(); app.deleteCharacter('${c.id}')" class="text-red-900 hover:text-red-500 text-xs px-2"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                    card.onclick = () => {
+                        this.changeCharacter(c.id);
+                        this.toggleCharModal(false);
+                    };
+                    grid.appendChild(card);
+                });
+            },
+
+            createCharacter() {
+                const newChar = {
+                    id: 'char_' + Date.now(),
+                    name: "Novo Usuário",
+                    image: "",
+                    level: 1,
+                    class: "",
+                    theme: "theme-jotaro",
+                    stats: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+                    hp: { current: 20 },
+                    pe: { current: 10 },
+                    stand: { 
+                        name: "", 
+                        type: "Curto Alcance", 
+                        stats: { power: 1, speed: 1, range: 1, durability: 1, precision: 1, potential: 1 },
+                        abilities: [] 
+                    },
+                    weapons: [],
+                    inventory: [],
+                    bio: "",
+                    pericias: "",
+                    info: { age: "", gender: "", height: "", weight: "" },
+                    conditions: {}
+                };
+                this.data.push(newChar);
+                this.activeId = newChar.id;
+                this.save();
+                this.loadCharacter(this.activeId);
+            },
+
+            save() {
+                if(!this.activeId) return;
+                const char = this.getChar();
+                if(!char) return;
+
+                char.name = document.getElementById('char-name').value;
+                char.level = parseInt(document.getElementById('char-level').value) || 1;
+                char.class = document.getElementById('char-class').value;
+                char.info.age = document.getElementById('char-age').value;
+                char.info.gender = document.getElementById('char-gender').value;
+                char.info.height = document.getElementById('char-height').value;
+                char.info.weight = document.getElementById('char-weight').value;
+                char.pericias = document.getElementById('char-skills').value;
+                char.bio = document.getElementById('char-bio').value;
+                
+                char.stand.name = document.getElementById('stand-name').value;
+                char.stand.type = document.getElementById('stand-type').value;
+                char.stand.appearance = document.getElementById('stand-appearance').value;
+
+                char.hp.current = parseInt(document.getElementById('hp-current').value);
+                char.pe.current = parseInt(document.getElementById('pe-current').value);
+
+                char.stats.str = parseInt(document.getElementById('attr-str').value);
+                char.stats.dex = parseInt(document.getElementById('attr-dex').value);
+                char.stats.con = parseInt(document.getElementById('attr-con').value);
+                char.stats.int = parseInt(document.getElementById('attr-int').value);
+                char.stats.wis = parseInt(document.getElementById('attr-wis').value);
+                char.stats.cha = parseInt(document.getElementById('attr-cha').value);
+
+                char.conditions.sangrando = document.getElementById('cond-sangrando').checked;
+                char.conditions.sangrandoStack = document.getElementById('stack-sangrando').value;
+                char.conditions.queimando = document.getElementById('cond-queimando').checked;
+                char.conditions.sufocando = document.getElementById('cond-sufocando').checked;
+                char.conditions.paralisado = document.getElementById('cond-paralisado').checked;
+                char.conditions.vulneravel = document.getElementById('cond-vulneravel').checked;
+
+                localStorage.setItem('jojo_rpg_v3', JSON.stringify(this.data));
+                localStorage.setItem('activeCharId_v3', this.activeId);
+                
+                // Sidebar update
+                document.getElementById('sidebar-char-name').innerText = char.name;
+                document.getElementById('sidebar-char-lvl').innerText = "Nível " + char.level;
+                
+                this.resizeAllTextareas();
+            },
+
+            loadCharacter(id) {
+                this.activeId = id;
+                const char = this.getChar();
+                if(!char) return;
+
+                document.getElementById('char-name').value = char.name;
+                document.getElementById('char-level').value = char.level;
+                document.getElementById('char-class').value = char.class;
+                document.getElementById('char-img').src = char.image || "https://via.placeholder.com/150/000000/FFFFFF?text=NO+IMAGE";
+                document.getElementById('sidebar-char-img').src = char.image || "https://via.placeholder.com/150/000000/FFFFFF?text=?";
+
+                this.setTheme(char.theme);
+
+                document.getElementById('attr-str').value = char.stats.str;
+                document.getElementById('attr-dex').value = char.stats.dex;
+                document.getElementById('attr-con').value = char.stats.con;
+                document.getElementById('attr-int').value = char.stats.int;
+                document.getElementById('attr-wis').value = char.stats.wis;
+                document.getElementById('attr-cha').value = char.stats.cha;
+
+                document.getElementById('char-age').value = char.info.age || "";
+                document.getElementById('char-gender').value = char.info.gender || "";
+                document.getElementById('char-height').value = char.info.height || "";
+                document.getElementById('char-weight').value = char.info.weight || "";
+                document.getElementById('char-skills').value = char.pericias || "";
+                document.getElementById('char-bio').value = char.bio || "";
+
+                document.getElementById('stand-name').value = char.stand.name;
+                document.getElementById('stand-type').value = char.stand.type;
+                document.getElementById('stand-appearance').value = char.stand.appearance || "";
+                
+                this.setSlider('stat-power', char.stand.stats.power);
+                this.setSlider('stat-speed', char.stand.stats.speed);
+                this.setSlider('stat-range', char.stand.stats.range);
+                this.setSlider('stat-durability', char.stand.stats.durability);
+                this.setSlider('stat-precision', char.stand.stats.precision);
+                this.setSlider('stat-potential', char.stand.stats.potential);
+
+                document.getElementById('hp-current').value = char.hp.current;
+                document.getElementById('pe-current').value = char.pe.current;
+
+                if(!char.conditions) char.conditions = {};
+                document.getElementById('cond-sangrando').checked = char.conditions.sangrando || false;
+                document.getElementById('stack-sangrando').value = char.conditions.sangrandoStack || 1;
+                document.getElementById('cond-queimando').checked = char.conditions.queimando || false;
+                document.getElementById('cond-sufocando').checked = char.conditions.sufocando || false;
+                document.getElementById('cond-paralisado').checked = char.conditions.paralisado || false;
+                document.getElementById('cond-vulneravel').checked = char.conditions.vulneravel || false;
+
+                this.renderAbilities();
+                this.renderWeapons();
+                this.renderInventory();
+                this.calculateAll();
+                this.resizeAllTextareas();
+            },
+
+            // --- AUTO RESIZE ---
+            resizeTextarea(el) {
+                el.style.height = 'auto';
+                el.style.height = el.scrollHeight + 'px';
+            },
+            resizeAllTextareas() {
+                document.querySelectorAll('.auto-resize').forEach(el => this.resizeTextarea(el));
+            },
+
+            // --- JSON IMPORT/EXPORT ---
+            exportJSON() {
+                const char = this.getChar();
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(char, null, 2));
+                const link = document.createElement('a');
+                link.setAttribute("href", dataStr);
+                link.setAttribute("download", `Jojo_RPG_${char.name.replace(/\s+/g, '_')}.json`);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            },
+
+            importJSON(input) {
+                const file = input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const importedChar = JSON.parse(e.target.result);
+                        if (!importedChar.id || !importedChar.stats) throw new Error("Formato inválido");
+                        
+                        // Gera novo ID para evitar conflito
+                        importedChar.id = 'char_imp_' + Date.now();
+                        this.data.push(importedChar);
+                        this.save();
+                        this.loadCharacter(importedChar.id);
+                        alert(`Personagem ${importedChar.name} importado com sucesso!`);
+                        this.toggleCharModal(false);
+                    } catch(err) {
+                        alert("Erro ao importar: Arquivo inválido.");
+                    }
+                };
+                reader.readAsText(file);
+                input.value = ''; // Reset input
+            },
+
+            // --- CORE LOGIC (Igual v2, apenas compactado) ---
+            getChar() { return this.data.find(c => c.id === this.activeId); },
+            changeCharacter(id) { this.save(); this.loadCharacter(id); },
+            deleteCharacter(id) {
+                if(this.data.length <= 1) return alert("Mínimo 1 personagem.");
+                if(confirm("Apagar ficha?")) {
+                    this.data = this.data.filter(c => c.id !== id);
+                    if(this.activeId === id) this.activeId = this.data[0].id;
+                    this.save();
+                    this.loadCharacter(this.activeId);
+                    this.renderCharGrid();
+                }
+            },
+            calculateAll() {
+                const char = this.getChar();
+                if(!char) return;
+                const getMod = (v) => Math.floor((v - 10) / 2);
+                
+                const mods = {
+                    str: getMod(parseInt(document.getElementById('attr-str').value)),
+                    dex: getMod(parseInt(document.getElementById('attr-dex').value)),
+                    con: getMod(parseInt(document.getElementById('attr-con').value)),
+                    int: getMod(parseInt(document.getElementById('attr-int').value)),
+                    wis: getMod(parseInt(document.getElementById('attr-wis').value)),
+                    cha: getMod(parseInt(document.getElementById('attr-cha').value))
+                };
+
+                document.getElementById('mod-str').innerText = (mods.str>=0?'+':'')+mods.str;
+                document.getElementById('mod-dex').innerText = (mods.dex>=0?'+':'')+mods.dex;
+                document.getElementById('mod-con').innerText = (mods.con>=0?'+':'')+mods.con;
+                document.getElementById('mod-int').innerText = (mods.int>=0?'+':'')+mods.int;
+                document.getElementById('mod-wis').innerText = (mods.wis>=0?'+':'')+mods.wis;
+                document.getElementById('mod-cha').innerText = (mods.cha>=0?'+':'')+mods.cha;
+
+                const lvl = parseInt(document.getElementById('char-level').value);
+                const maxHp = Math.max(1, 10 + mods.con + ((lvl-1)*(4+mods.con)));
+                const maxPe = Math.max(1, 5 + mods.wis + lvl);
+                
+                document.getElementById('hp-max').innerText = maxHp;
+                document.getElementById('pe-max').innerText = maxPe;
+                
+                let def = 10 + mods.dex;
+                if(document.getElementById('cond-vulneravel').checked) def -= 5;
+                document.getElementById('stat-def').innerText = def;
+                document.getElementById('stat-init').innerText = (mods.dex>=0?'+':'')+mods.dex;
+
+                const prof = Math.floor(lvl/2);
+                document.getElementById('save-fort').innerText = (mods.con+prof>=0?'+':'')+(mods.con+prof);
+                document.getElementById('save-ref').innerText = (mods.dex+prof>=0?'+':'')+(mods.dex+prof);
+                document.getElementById('save-will').innerText = (mods.wis+prof>=0?'+':'')+(mods.wis+prof);
+
+                document.getElementById('load-max').innerText = Math.max(1, parseInt(document.getElementById('attr-str').value)*3);
+                this.updateBars();
+            },
+            updateBars() {
+                const setBar = (cur, max, id) => {
+                    const c = parseInt(document.getElementById(cur).value);
+                    const m = parseInt(document.getElementById(max).innerText);
+                    const p = Math.max(0, Math.min(100, (c/m)*100));
+                    document.getElementById(id).style.width = p+'%';
+                    document.getElementById(id).innerText = Math.round(p)+'%';
+                };
+                setBar('hp-current', 'hp-max', 'hp-bar');
+                setBar('pe-current', 'pe-max', 'pe-bar');
+            },
+            updateStandLabel(input) {
+                const s = input.id.split('-')[1];
+                document.getElementById('lbl-'+s).innerText = this.ranks[parseInt(input.value)-1];
+                this.save();
+            },
+            setSlider(id, val) {
+                document.getElementById(id).value = val;
+                this.updateStandLabel(document.getElementById(id));
+            },
+            
+            // Listas
+            addAbility() { this.getChar().stand.abilities.push({name:"Nova Hab.", cost:"1 PE", effect:""}); this.renderAbilities(); this.save(); },
+            renderAbilities() {
+                const c = document.getElementById('abilities-container'); c.innerHTML="";
+                this.getChar().stand.abilities.forEach((ab, i) => {
+                    c.innerHTML += `<div class="bg-black/40 p-3 rounded border border-gray-700 hover:border-theme group relative">
+                        <div class="flex gap-2 mb-2"><input class="font-bold text-sm bg-transparent border-none p-0 text-white" value="${ab.name}" onchange="app.updateList('abilities',${i},'name',this.value)"><input class="text-xs text-right bg-black/50 border border-theme rounded px-2 w-20 text-theme" value="${ab.cost}" onchange="app.updateList('abilities',${i},'cost',this.value)"></div>
+                        <textarea class="auto-resize w-full bg-transparent border-none text-xs text-gray-400 p-0 resize-none" oninput="app.updateList('abilities',${i},'effect',this.value); app.resizeTextarea(this)">${ab.effect}</textarea>
+                        <button onclick="app.removeList('abilities',${i})" class="absolute top-2 right-2 text-red-500 opacity-0 group-hover:opacity-100"><i class="fas fa-times"></i></button>
+                    </div>`;
+                });
+                this.resizeAllTextareas();
+            },
+            addWeapon() { this.getChar().weapons.push({name:"Ataque", dmg:"1d6", crit:"20/x2"}); this.renderWeapons(); this.save(); },
+            renderWeapons() {
+                const c = document.getElementById('weapons-container'); c.innerHTML="";
+                this.getChar().weapons.forEach((w, i) => {
+                    c.innerHTML += `<div class="flex gap-2 bg-black/40 p-2 rounded border border-gray-700 items-center">
+                        <input class="bg-transparent border-none text-sm font-bold text-white flex-1" value="${w.name}" onchange="app.updateList('weapons',${i},'name',this.value)">
+                        <input class="w-16 bg-black/50 border border-gray-600 text-xs text-center rounded" value="${w.dmg}" onchange="app.updateList('weapons',${i},'dmg',this.value)">
+                        <input class="w-16 bg-black/50 border border-gray-600 text-xs text-center rounded" value="${w.crit}" onchange="app.updateList('weapons',${i},'crit',this.value)">
+                        <button onclick="app.rollDiceRaw('${w.dmg}','${w.name}')" class="text-theme"><i class="fas fa-dice-d20"></i></button>
+                        <button onclick="app.removeList('weapons',${i})" class="text-red-500"><i class="fas fa-times"></i></button>
+                    </div>`;
+                });
+            },
+            addItem() { this.getChar().inventory.push({name:"Item", weight:1, qtd:1}); this.renderInventory(); this.save(); },
+            renderInventory() {
+                const c = document.getElementById('inventory-list'); c.innerHTML=""; let t=0;
+                this.getChar().inventory.forEach((it, i) => {
+                    t += (parseFloat(it.weight)||0)*(parseInt(it.qtd)||1);
+                    c.innerHTML += `<div class="flex items-center text-xs border-b border-gray-800 py-1 hover:bg-white/5">
+                        <input type="number" class="w-8 bg-transparent text-center border-none" value="${it.qtd}" onchange="app.updateList('inventory',${i},'qtd',this.value)">
+                        <input class="flex-1 bg-transparent border-none" value="${it.name}" onchange="app.updateList('inventory',${i},'name',this.value)">
+                        <input type="number" class="w-12 bg-transparent text-right border-none text-dim" value="${it.weight}" onchange="app.updateList('inventory',${i},'weight',this.value)"> kg
+                        <button onclick="app.removeList('inventory',${i})" class="text-red-500 ml-2"><i class="fas fa-times"></i></button>
+                    </div>`;
+                });
+                const el = document.getElementById('load-current');
+                el.innerText = t.toFixed(1);
+                el.className = t > parseInt(document.getElementById('load-max').innerText) ? "font-bold text-red-500" : "font-bold text-white";
+            },
+            updateList(type, i, f, v) { 
+                const list = this.getChar()[type === 'stand' ? 'stand' : type === 'abilities' ? 'stand' : type];
+                if(type === 'abilities') list.abilities[i][f] = v;
+                else list[i][f] = v;
+                if(type==='inventory') this.renderInventory();
+                this.save();
+            },
+            removeList(type, i) {
+                const c = this.getChar();
+                if(type==='abilities') c.stand.abilities.splice(i,1);
+                else c[type].splice(i,1);
+                this.save();
+                if(type==='abilities') this.renderAbilities();
+                if(type==='weapons') this.renderWeapons();
+                if(type==='inventory') this.renderInventory();
+            },
+
+            // Utils
+            switchTab(id) {
+                document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                document.querySelectorAll('.sidebar-item').forEach(e=>e.classList.remove('active'));
+                event.currentTarget.classList.add('active');
+                this.resizeAllTextareas();
+            },
+            setTheme(t) { document.body.className = `${t} h-screen w-screen flex flex-col md:flex-row overflow-hidden`; if(this.getChar()) { this.getChar().theme = t; this.save(); }},
+            updateImage(inp) {
+                if(inp.files[0]) {
+                    const r = new FileReader();
+                    r.onload = e => { 
+                        document.getElementById('char-img').src = e.target.result; 
+                        document.getElementById('sidebar-char-img').src = e.target.result;
+                        this.getChar().image = e.target.result; this.save(); 
+                    };
+                    r.readAsDataURL(inp.files[0]);
+                }
+            },
+            rollDiceRaw(sides, label, mod=0) {
+                if(typeof sides === 'string') { this.parseAndRoll(sides, label); return; }
+                const r = Math.floor(Math.random()*sides)+1;
+                const d = document.getElementById('dice-logs');
+                const time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+                d.innerHTML = `<div class="dice-log border-l-2 border-gray-600 pl-2 mb-2 animate-pulse">
+                    <div class="text-[9px] text-gray-500">${time}</div>
+                    <div class="flex justify-between"><span>${label} (d${sides})</span><span class="font-bold text-lg ${sides==20&&r==20?'text-green-500':sides==20&&r==1?'text-red-500':'text-white'}">${r+mod}</span></div>
+                    ${mod?`<div class="text-[10px] text-right text-gray-500">${r} ${mod>0?'+':''} ${mod}</div>`:''}
+                </div>` + d.innerHTML;
+            },
+            rollCheck(name) { this.rollDiceRaw(20, `Teste de ${name}`, parseInt(document.getElementById('mod-'+(name==='Força'?'str':name==='Destreza'?'dex':name==='Vigor'?'con':name==='Intelecto'?'int':name==='Presença'?'wis':'cha')).innerText)) },
+            rollSave(name) { this.rollDiceRaw(20, `Resistência (${name})`, parseInt(document.getElementById('save-'+(name==='Fortitude'?'fort':name==='Reflexo'?'ref':'will')).innerText)) },
+            parseAndRoll(str, lbl) {
+                const s = str || document.getElementById('custom-roll').value;
+                const m = s.match(/(\d+)d(\d+)([+-]\d+)?/);
+                if(m) {
+                    let t=0, r=[];
+                    for(let i=0;i<parseInt(m[1]);i++) { const v=Math.floor(Math.random()*parseInt(m[2]))+1; r.push(v); t+=v; }
+                    t += m[3]?parseInt(m[3]):0;
+                    const d = document.getElementById('dice-logs');
+                    d.innerHTML = `<div class="dice-log border-l-2 border-theme pl-2 mb-2">
+                        <div class="flex justify-between"><span class="text-theme font-bold">${lbl||s}</span><span class="text-xl font-bold">${t}</span></div>
+                        <div class="text-[10px] text-gray-400">[${r.join(',')}] ${m[3]||''}</div>
+                    </div>` + d.innerHTML;
+                }
+            },
+            exportToImage() {
+                const el = document.getElementById("sheet-container");
+                const tabs = document.querySelectorAll('.tab-content');
+                tabs.forEach(t => { t.style.display = 'block'; t.style.marginBottom = '20px'; });
+                html2canvas(el, { backgroundColor: getComputedStyle(document.body).getPropertyValue('--bg-color'), scale: 2 }).then(canvas => {
+                    tabs.forEach(t => { t.style.display = ""; t.style.marginBottom = ""; });
+                    this.switchTab('usuario');
+                    const link = document.createElement('a');
+                    link.download = `Ficha_${this.getChar().name}.png`;
+                    link.href = canvas.toDataURL();
+                    link.click();
+                });
+            }
+        };
+        window.onload = () => { app.init(); document.querySelectorAll('.auto-resize').forEach(el => el.addEventListener('input', function(){app.resizeTextarea(this)})); };
+    </script>
+</body>
+</html>
